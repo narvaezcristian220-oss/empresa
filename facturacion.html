@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>Facturación - Sistema de Bodega</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f3f4f6;
+        min-height: 100vh;
+    }
+
+    header {
+        background: #1e3a8a;
+        color: white;
+        padding: 18px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    .volver {
+        background: white;
+        color: #1e3a8a;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    main {
+        max-width: 1200px;
+        margin: auto;
+        padding: 30px;
+    }
+
+    .panel {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,.08);
+    }
+
+    h2 {
+        margin-bottom: 20px;
+    }
+
+    .entrada {
+        display: grid;
+        grid-template-columns: 2fr 1fr auto;
+        gap: 15px;
+        align-items: end;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 7px;
+    }
+
+    input {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+
+    button {
+        border: none;
+        padding: 12px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .agregar {
+        background: #16a34a;
+        color: white;
+    }
+
+    .finalizar {
+        background: #2563eb;
+        color: white;
+        font-size: 17px;
+        padding: 15px 25px;
+    }
+
+    .limpiar {
+        background: #6b7280;
+        color: white;
+    }
+
+    .eliminar {
+        background: #dc2626;
+        color: white;
+    }
+
+    .info-producto {
+        display: none;
+        margin-top: 20px;
+        padding: 15px;
+        background: #eff6ff;
+        border-radius: 8px;
+    }
+
+    .mensaje {
+        margin-top: 15px;
+        font-weight: bold;
+    }
+
+    .tabla {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: 13px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+    }
+
+    th {
+        background: #f1f5f9;
+    }
+
+    .total {
+        margin-top: 25px;
+        text-align: right;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .acciones {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 25px;
+    }
+
+    @media(max-width:700px) {
+
+        .entrada {
+            grid-template-columns: 1fr;
+        }
+
+        main {
+            padding: 15px;
+        }
+
+        .acciones {
+            flex-direction: column;
+        }
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<header>
+
+```
+<h1>🧾 Facturación</h1>
+
+<button
+    class="volver"
+    onclick="volverInicio()"
+>
+    ← Menú principal
+</button>
+```
+
+</header>
+
+<main>
+
+```
+<!-- ========================================= -->
+<!-- VENTA -->
+<!-- ========================================= -->
+
+<div class="panel">
+
+    <h2>🛒 Agregar producto</h2>
+
+    <div class="entrada">
+
+        <div>
+
+            <label>Código del producto</label>
+
+            <input
+                type="text"
+                id="codigo"
+                placeholder="Escribe o escanea el código"
+                autocomplete="off"
+            >
+
+        </div>
+
+
+        <div>
+
+            <label>Cantidad</label>
+
+            <input
+                type="number"
+                id="cantidad"
+                value="1"
+                min="1"
+                step="1"
+            >
+
+        </div>
+
+
+        <button
+            class="agregar"
+            onclick="agregarProducto()"
+        >
+            ➕ Agregar
+        </button>
+
+    </div>
+
+
+    <div
+        id="infoProducto"
+        class="info-producto"
+    ></div>
+
+
+    <div
+        id="mensaje"
+        class="mensaje"
+    ></div>
+
+</div>
+
+
+<!-- ========================================= -->
+<!-- FACTURA -->
+<!-- ========================================= -->
+
+<div class="panel">
+
+    <h2>🧾 Factura actual</h2>
+
+    <div class="tabla">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Precio</th>
+                    <th>Cantidad</th>
+                    <th>Total</th>
+                    <th>Acción</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody
+                id="tablaFactura"
+            ></tbody>
+
+        </table>
+
+    </div>
+
+
+    <div
+        id="totalFactura"
+        class="total"
+    >
+        Total: $0
+    </div>
+
+
+    <div class="acciones">
+
+        <button
+            class="limpiar"
+            onclick="limpiarFactura()"
+        >
+            🗑️ Cancelar
+        </button>
+
+
+        <button
+            class="finalizar"
+            onclick="finalizarVenta()"
+        >
+            ✅ Finalizar venta
+        </button>
+
+    </div>
+
+</div>
+```
+
+</main>
+
+<script>
+
+    // ==========================================
+    // SEGURIDAD
+    // ==========================================
+
+    const usuarioActual =
+        JSON.parse(
+            localStorage.getItem(
+                "usuario_actual"
+            )
+        );
+
+
+    // Sin sesión
+    if (!usuarioActual) {
+
+        window.location.href =
+            "login.html";
+
+    }
+
+
+    // Solo Facturación y Administrador
+    if (
+        usuarioActual &&
+        usuarioActual.rol !== "facturacion" &&
+        usuarioActual.rol !== "admin"
+    ) {
+
+        alert(
+            "No tienes permiso para acceder a Facturación."
+        );
+
+        window.location.href =
+            "inicio.html";
+
+    }
+
+
+    // ==========================================
+    // INVENTARIO
+    // ==========================================
+
+    let productos =
+        JSON.parse(
+            localStorage.getItem(
+                "productos_bodega"
+            )
+        ) || [];
+
+
+    // ==========================================
+    // FACTURA
+    // ==========================================
+
+    let factura = [];
+
+
+    // ==========================================
+    // AGREGAR PRODUCTO
+    // ==========================================
+
+    function agregarProducto() {
+
+        const codigo =
+            document
+                .getElementById(
+                    "codigo"
+                )
+                .value
+                .trim();
+
+
+        const cantidad =
+            Number(
+                document
+                    .getElementById(
+                        "cantidad"
+                    )
+                    .value
+            );
+
+
+        if (!codigo) {
+
+            mostrarMensaje(
+                "Escribe el código.",
+                true
+            );
+
+            return;
+        }
+
+
+        if (
+            !cantidad ||
+            cantidad <= 0
+        ) {
+
+            mostrarMensaje(
+                "Cantidad inválida.",
+                true
+            );
+
+            return;
+        }
+
+
+        const producto =
+            productos.find(
+                p => p.codigo === codigo
+            );
+
+
+        if (!producto) {
+
+            mostrarMensaje(
+                "El producto no existe.",
+                true
+            );
+
+            return;
+        }
+
+
+        const existente =
+            factura.find(
+                p => p.codigo === codigo
+            );
+
+
+        const cantidadActual =
+            existente
+                ? existente.cantidad
+                : 0;
+
+
+        if (
+            cantidadActual + cantidad >
+            producto.cantidad
+        ) {
+
+            mostrarMensaje(
+                "No hay suficientes unidades en inventario.",
+                true
+            );
+
+            return;
+        }
+
+
+        if (existente) {
+
+            existente.cantidad +=
+                cantidad;
+
+
+            existente.total =
+                existente.cantidad *
+                existente.precio;
+
+        } else {
+
+            factura.push({
+
+                codigo:
+                    producto.codigo,
+
+                nombre:
+                    producto.nombre,
+
+                precio:
+                    producto.precioVenta,
+
+                cantidad:
+                    cantidad,
+
+                total:
+                    producto.precioVenta *
+                    cantidad
+
+            });
+
+        }
+
+
+        mostrarFactura();
+
+
+        mostrarInformacion(
+            producto
+        );
+
+
+        limpiarEntrada();
+
+
+        mostrarMensaje(
+            "Producto agregado.",
+            false
+        );
+
+    }
+
+
+    // ==========================================
+    // INFORMACIÓN PRODUCTO
+    // ==========================================
+
+    function mostrarInformacion(
+        producto
+    ) {
+
+        const info =
+            document.getElementById(
+                "infoProducto"
+            );
+
+
+        info.style.display =
+            "block";
+
+
+        info.innerHTML = `
+
+            <strong>📦 Producto encontrado</strong>
+
+            <br><br>
+
+            Producto:
+            <strong>
+                ${producto.nombre}
+            </strong>
+
+            <br>
+
+            Código:
+            <strong>
+                ${producto.codigo}
+            </strong>
+
+            <br>
+
+            Precio:
+            <strong>
+                $${formatear(
+                    producto.precioVenta
+                )}
+            </strong>
+
+            <br>
+
+            Disponible:
+            <strong>
+                ${producto.cantidad}
+            </strong>
+
+        `;
+
+    }
+
+
+    // ==========================================
+    // MOSTRAR FACTURA
+    // ==========================================
+
+    function mostrarFactura() {
+
+        const tabla =
+            document.getElementById(
+                "tablaFactura"
+            );
+
+
+        tabla.innerHTML = "";
+
+
+        let total = 0;
+
+
+        factura.forEach(
+            (producto, indice) => {
+
+                total +=
+                    producto.total;
+
+
+                const fila =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                fila.innerHTML = `
+
+                    <td>
+                        ${producto.codigo}
+                    </td>
+
+                    <td>
+                        ${producto.nombre}
+                    </td>
+
+                    <td>
+                        $${formatear(
+                            producto.precio
+                        )}
+                    </td>
+
+                    <td>
+                        ${producto.cantidad}
+                    </td>
+
+                    <td>
+                        $${formatear(
+                            producto.total
+                        )}
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="eliminar"
+                            onclick="eliminarDeFactura(${indice})"
+                        >
+                            🗑️
+                        </button>
+
+                    </td>
+
+                `;
+
+
+                tabla.appendChild(
+                    fila
+                );
+
+            }
+        );
+
+
+        document.getElementById(
+            "totalFactura"
+        ).textContent =
+            "Total: $" +
+            formatear(total);
+
+    }
+
+
+    // ==========================================
+    // ELIMINAR
+    // ==========================================
+
+    function eliminarDeFactura(
+        indice
+    ) {
+
+        factura.splice(
+            indice,
+            1
+        );
+
+
+        mostrarFactura();
+
+    }
+
+
+    // ==========================================
+    // FINALIZAR VENTA
+    // ==========================================
+
+    function finalizarVenta() {
+
+        if (
+            factura.length === 0
+        ) {
+
+            alert(
+                "La factura está vacía."
+            );
+
+            return;
+        }
+
+
+        if (
+            !confirm(
+                "¿Finalizar esta venta?"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        // Volver a verificar inventario
+
+        for (
+            const item of factura
+        ) {
+
+            const producto =
+                productos.find(
+                    p =>
+                        p.codigo ===
+                        item.codigo
+                );
+
+
+            if (
+                !producto ||
+                producto.cantidad <
+                item.cantidad
+            ) {
+
+                alert(
+                    "No hay suficiente inventario para " +
+                    item.nombre
+                );
+
+                return;
+
+            }
+
+        }
+
+
+        // Descontar
+
+        factura.forEach(
+            item => {
+
+                const producto =
+                    productos.find(
+                        p =>
+                            p.codigo ===
+                            item.codigo
+                    );
+
+
+                producto.cantidad -=
+                    item.cantidad;
+
+            }
+        );
+
+
+        // Guardar inventario
+
+        localStorage.setItem(
+            "productos_bodega",
+            JSON.stringify(
+                productos
+            )
+        );
+
+
+        // Guardar factura
+
+        guardarFactura();
+
+
+        alert(
+            "Venta realizada correctamente."
+        );
+
+
+        factura = [];
+
+
+        mostrarFactura();
+
+
+        limpiarEntrada();
+
+
+        document.getElementById(
+            "infoProducto"
+        ).style.display =
+            "none";
+
+    }
+
+
+    // ==========================================
+    // HISTORIAL
+    // ==========================================
+
+    function guardarFactura() {
+
+        let historial =
+            JSON.parse(
+                localStorage.getItem(
+                    "historial_facturas"
+                )
+            ) || [];
+
+
+        const total =
+            factura.reduce(
+                (suma, item) =>
+                    suma + item.total,
+                0
+            );
+
+
+        const numero =
+            historial.length + 1;
+
+
+        historial.push({
+
+            numero:
+                numero,
+
+            fecha:
+                new Date()
+                    .toLocaleString(
+                        "es-CO"
+                    ),
+
+            usuario:
+                usuarioActual.usuario,
+
+            productos:
+                factura,
+
+            total:
+                total
+
+        });
+
+
+        localStorage.setItem(
+            "historial_facturas",
+            JSON.stringify(
+                historial
+            )
+        );
+
+    }
+
+
+    // ==========================================
+    // CANCELAR
+    // ==========================================
+
+    function limpiarFactura() {
+
+        if (
+            factura.length === 0
+        ) {
+
+            return;
+
+        }
+
+
+        if (
+            !confirm(
+                "¿Cancelar la factura?"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        factura = [];
+
+
+        mostrarFactura();
+
+    }
+
+
+    // ==========================================
+    // LIMPIAR ENTRADA
+    // ==========================================
+
+    function limpiarEntrada() {
+
+        document.getElementById(
+            "codigo"
+        ).value = "";
+
+
+        document.getElementById(
+            "cantidad"
+        ).value = 1;
+
+
+        document.getElementById(
+            "codigo"
+        ).focus();
+
+    }
+
+
+    // ==========================================
+    // MENSAJE
+    // ==========================================
+
+    function mostrarMensaje(
+        texto,
+        error
+    ) {
+
+        const mensaje =
+            document.getElementById(
+                "mensaje"
+            );
+
+
+        mensaje.textContent =
+            texto;
+
+
+        mensaje.style.color =
+            error
+                ? "#dc2626"
+                : "#16a34a";
+
+    }
+
+
+    // ==========================================
+    // FORMATO
+    // ==========================================
+
+    function formatear(numero) {
+
+        return Number(numero)
+            .toLocaleString(
+                "es-CO"
+            );
+
+    }
+
+
+    // ==========================================
+    // VOLVER
+    // ==========================================
+
+    function volverInicio() {
+
+        window.location.href =
+            "inicio.html";
+
+    }
+
+
+    // ==========================================
+    // DETECTAR CÓDIGO
+    // ==========================================
+
+    document
+        .getElementById(
+            "codigo"
+        )
+        .addEventListener(
+            "input",
+            function() {
+
+                const codigo =
+                    this.value.trim();
+
+
+                const producto =
+                    productos.find(
+                        p =>
+                            p.codigo ===
+                            codigo
+                    );
+
+
+                if (producto) {
+
+                    mostrarInformacion(
+                        producto
+                    );
+
+                }
+
+            }
+        );
+
+
+    // ==========================================
+    // ENTER
+    // ==========================================
+
+    document
+        .getElementById(
+            "codigo"
+        )
+        .addEventListener(
+            "keydown",
+            function(event) {
+
+                if (
+                    event.key ===
+                    "Enter"
+                ) {
+
+                    event.preventDefault();
+
+                    agregarProducto();
+
+                }
+
+            }
+        );
+
+
+    mostrarFactura();
+
+</script>
+
+</body>
+</html>

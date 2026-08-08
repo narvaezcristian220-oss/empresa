@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>Inventario - Sistema de Bodega</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f3f4f6;
+        min-height: 100vh;
+    }
+
+    header {
+        background: #1e3a8a;
+        color: white;
+        padding: 18px 30px;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    .volver {
+        background: white;
+        color: #1e3a8a;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    main {
+        max-width: 1200px;
+        margin: auto;
+        padding: 30px;
+    }
+
+    .panel {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+        margin-bottom: 20px;
+    }
+
+    .entrada {
+        display: grid;
+        grid-template-columns: 2fr 1fr auto;
+        gap: 15px;
+        align-items: end;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 7px;
+    }
+
+    input {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+
+    button {
+        border: none;
+        padding: 13px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .agregar {
+        background: #16a34a;
+        color: white;
+    }
+
+    .nuevo {
+        background: #2563eb;
+        color: white;
+        margin-top: 15px;
+    }
+
+    .buscar {
+        margin-bottom: 20px;
+    }
+
+    #informacionProducto {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        background: #eff6ff;
+        display: none;
+    }
+
+    .mensaje {
+        margin-top: 15px;
+        font-weight: bold;
+    }
+
+    .form-nuevo {
+        display: none;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #ddd;
+    }
+
+    .form-nuevo.activo {
+        display: grid;
+    }
+
+    .boton-guardar {
+        grid-column: 1 / -1;
+        background: #16a34a;
+        color: white;
+    }
+
+    .tabla {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: 13px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+    }
+
+    th {
+        background: #f1f5f9;
+    }
+
+    .editar {
+        background: #2563eb;
+        color: white;
+    }
+
+    .eliminar {
+        background: #dc2626;
+        color: white;
+        margin-left: 5px;
+    }
+
+    .bajo {
+        color: #dc2626;
+        font-weight: bold;
+    }
+
+    .normal {
+        color: #16a34a;
+        font-weight: bold;
+    }
+
+    @media(max-width:700px) {
+
+        .entrada {
+            grid-template-columns: 1fr;
+        }
+
+        .form-nuevo {
+            grid-template-columns: 1fr;
+        }
+
+        main {
+            padding: 15px;
+        }
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<header>
+
+```
+<h1>📦 Inventario de Bodega</h1>
+
+<button
+    class="volver"
+    onclick="volverInicio()"
+>
+    ← Menú principal
+</button>
+```
+
+</header>
+
+<main>
+
+```
+<!-- ========================================= -->
+<!-- ENTRADA RÁPIDA -->
+<!-- ========================================= -->
+
+<div class="panel">
+
+    <h2>📥 Entrada rápida de mercancía</h2>
+
+    <p style="margin-bottom:20px;color:#666;">
+        Para un producto existente solo escribe
+        el código y las unidades.
+    </p>
+
+
+    <div class="entrada">
+
+        <div>
+
+            <label>Código del producto</label>
+
+            <input
+                type="text"
+                id="codigoEntrada"
+                placeholder="Ej: 1001"
+                autocomplete="off"
+            >
+
+        </div>
+
+
+        <div>
+
+            <label>Unidades</label>
+
+            <input
+                type="number"
+                id="unidadesEntrada"
+                min="1"
+                step="1"
+                placeholder="Ej: 20"
+            >
+
+        </div>
+
+
+        <button
+            class="agregar"
+            onclick="agregarMercancia()"
+        >
+            ➕ Agregar
+        </button>
+
+    </div>
+
+
+    <div id="informacionProducto"></div>
+
+    <div
+        id="mensajeEntrada"
+        class="mensaje"
+    ></div>
+
+
+    <button
+        class="nuevo"
+        onclick="mostrarFormularioNuevo()"
+    >
+        🆕 Registrar producto nuevo
+    </button>
+
+
+    <!-- ========================================= -->
+    <!-- NUEVO PRODUCTO -->
+    <!-- ========================================= -->
+
+    <div
+        id="formNuevo"
+        class="form-nuevo"
+    >
+
+        <div>
+
+            <label>Código</label>
+
+            <input
+                type="text"
+                id="nuevoCodigo"
+                placeholder="Código"
+            >
+
+        </div>
+
+
+        <div>
+
+            <label>Nombre</label>
+
+            <input
+                type="text"
+                id="nuevoNombre"
+                placeholder="Nombre del producto"
+            >
+
+        </div>
+
+
+        <div>
+
+            <label>Precio de compra</label>
+
+            <input
+                type="number"
+                id="nuevoPrecioCompra"
+                min="0"
+                step="0.01"
+                placeholder="0"
+            >
+
+        </div>
+
+
+        <div>
+
+            <label>Precio de venta</label>
+
+            <input
+                type="number"
+                id="nuevoPrecioVenta"
+                min="0"
+                step="0.01"
+                placeholder="0"
+            >
+
+        </div>
+
+
+        <div>
+
+            <label>Unidades iniciales</label>
+
+            <input
+                type="number"
+                id="nuevoCantidad"
+                min="1"
+                step="1"
+                placeholder="0"
+            >
+
+        </div>
+
+
+        <button
+            class="boton-guardar"
+            onclick="crearProducto()"
+        >
+            💾 Guardar producto nuevo
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================= -->
+<!-- INVENTARIO -->
+<!-- ========================================= -->
+
+<div class="panel">
+
+    <h2>🔎 Inventario</h2>
+
+
+    <div class="buscar">
+
+        <input
+            type="text"
+            id="buscador"
+            placeholder="Buscar por código o nombre..."
+            oninput="mostrarProductos()"
+        >
+
+    </div>
+
+
+    <div class="tabla">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Código</th>
+
+                    <th>Producto</th>
+
+                    <th>Compra</th>
+
+                    <th>Venta</th>
+
+                    <th>Existencias</th>
+
+                    <th>Acciones</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody
+                id="tablaProductos"
+            ></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+```
+
+</main>
+
+<script>
+
+    // ==========================================
+    // SEGURIDAD
+    // ==========================================
+
+    const usuarioActual =
+        JSON.parse(
+            localStorage.getItem("usuario_actual")
+        );
+
+
+    // No hay sesión
+    if (!usuarioActual) {
+
+        window.location.href =
+            "login.html";
+
+    }
+
+
+    // Solo Bodega y Administrador
+    if (
+        usuarioActual &&
+        usuarioActual.rol !== "bodega" &&
+        usuarioActual.rol !== "admin"
+    ) {
+
+        alert(
+            "No tienes permiso para acceder al Inventario."
+        );
+
+        window.location.href =
+            "inicio.html";
+
+    }
+
+
+    // ==========================================
+    // PRODUCTOS
+    // ==========================================
+
+    let productos =
+        JSON.parse(
+            localStorage.getItem(
+                "productos_bodega"
+            )
+        ) || [];
+
+
+    // ==========================================
+    // AGREGAR MERCANCÍA
+    // ==========================================
+
+    function agregarMercancia() {
+
+        const codigo =
+            document
+                .getElementById(
+                    "codigoEntrada"
+                )
+                .value
+                .trim();
+
+
+        const unidades =
+            Number(
+                document
+                    .getElementById(
+                        "unidadesEntrada"
+                    )
+                    .value
+            );
+
+
+        if (!codigo) {
+
+            mostrarMensaje(
+                "Escribe el código.",
+                true
+            );
+
+            return;
+        }
+
+
+        if (!unidades || unidades <= 0) {
+
+            mostrarMensaje(
+                "Escribe una cantidad válida.",
+                true
+            );
+
+            return;
+        }
+
+
+        const producto =
+            productos.find(
+                p => p.codigo === codigo
+            );
+
+
+        if (!producto) {
+
+            mostrarMensaje(
+                "Ese código no existe. Usa 'Registrar producto nuevo'.",
+                true
+            );
+
+            return;
+        }
+
+
+        // Sumar unidades
+
+        producto.cantidad += unidades;
+
+
+        guardarDatos();
+
+
+        mostrarInformacion(
+            producto,
+            unidades
+        );
+
+
+        mostrarMensaje(
+            "Se agregaron " +
+            unidades +
+            " unidades correctamente.",
+            false
+        );
+
+
+        document.getElementById(
+            "codigoEntrada"
+        ).value = "";
+
+
+        document.getElementById(
+            "unidadesEntrada"
+        ).value = "";
+
+
+        mostrarProductos();
+
+    }
+
+
+    // ==========================================
+    // INFORMACIÓN
+    // ==========================================
+
+    function mostrarInformacion(
+        producto,
+        agregadas = 0
+    ) {
+
+        const caja =
+            document.getElementById(
+                "informacionProducto"
+            );
+
+
+        caja.style.display = "block";
+
+
+        caja.innerHTML = `
+
+            <strong>📦 Producto encontrado</strong>
+
+            <br><br>
+
+            Producto:
+            <strong>
+                ${producto.nombre}
+            </strong>
+
+            <br>
+
+            Código:
+            <strong>
+                ${producto.codigo}
+            </strong>
+
+            <br>
+
+            Precio venta:
+            <strong>
+                $${formatear(
+                    producto.precioVenta
+                )}
+            </strong>
+
+            <br>
+
+            Existencia:
+            <strong>
+                ${producto.cantidad}
+            </strong>
+
+            ${
+                agregadas
+                    ? `
+                        <br>
+                        Se agregaron:
+                        <strong>
+                            ${agregadas}
+                        </strong>
+                    `
+                    : ""
+            }
+
+        `;
+
+    }
+
+
+    // ==========================================
+    // CREAR PRODUCTO NUEVO
+    // ==========================================
+
+    function crearProducto() {
+
+        const codigo =
+            document
+                .getElementById(
+                    "nuevoCodigo"
+                )
+                .value
+                .trim();
+
+
+        const nombre =
+            document
+                .getElementById(
+                    "nuevoNombre"
+                )
+                .value
+                .trim();
+
+
+        const precioCompra =
+            Number(
+                document
+                    .getElementById(
+                        "nuevoPrecioCompra"
+                    )
+                    .value
+            );
+
+
+        const precioVenta =
+            Number(
+                document
+                    .getElementById(
+                        "nuevoPrecioVenta"
+                    )
+                    .value
+            );
+
+
+        const cantidad =
+            Number(
+                document
+                    .getElementById(
+                        "nuevoCantidad"
+                    )
+                    .value
+            );
+
+
+        if (
+            !codigo ||
+            !nombre ||
+            precioCompra < 0 ||
+            precioVenta < 0 ||
+            cantidad <= 0
+        ) {
+
+            alert(
+                "Completa correctamente todos los datos."
+            );
+
+            return;
+        }
+
+
+        const existe =
+            productos.some(
+                p => p.codigo === codigo
+            );
+
+
+        if (existe) {
+
+            alert(
+                "Ese código ya existe. Usa la entrada rápida."
+            );
+
+            return;
+        }
+
+
+        productos.push({
+
+            codigo: codigo,
+
+            nombre: nombre,
+
+            precioCompra: precioCompra,
+
+            precioVenta: precioVenta,
+
+            cantidad: cantidad
+
+        });
+
+
+        guardarDatos();
+
+
+        alert(
+            "Producto creado correctamente."
+        );
+
+
+        limpiarNuevo();
+
+
+        document
+            .getElementById(
+                "formNuevo"
+            )
+            .classList.remove(
+                "activo"
+            );
+
+
+        mostrarProductos();
+
+    }
+
+
+    // ==========================================
+    // FORMULARIO NUEVO
+    // ==========================================
+
+    function mostrarFormularioNuevo() {
+
+        document
+            .getElementById(
+                "formNuevo"
+            )
+            .classList.toggle(
+                "activo"
+            );
+
+    }
+
+
+    function limpiarNuevo() {
+
+        document.getElementById(
+            "nuevoCodigo"
+        ).value = "";
+
+        document.getElementById(
+            "nuevoNombre"
+        ).value = "";
+
+        document.getElementById(
+            "nuevoPrecioCompra"
+        ).value = "";
+
+        document.getElementById(
+            "nuevoPrecioVenta"
+        ).value = "";
+
+        document.getElementById(
+            "nuevoCantidad"
+        ).value = "";
+
+    }
+
+
+    // ==========================================
+    // GUARDAR
+    // ==========================================
+
+    function guardarDatos() {
+
+        localStorage.setItem(
+            "productos_bodega",
+            JSON.stringify(
+                productos
+            )
+        );
+
+    }
+
+
+    // ==========================================
+    // MOSTRAR PRODUCTOS
+    // ==========================================
+
+    function mostrarProductos() {
+
+        const tabla =
+            document.getElementById(
+                "tablaProductos"
+            );
+
+
+        const texto =
+            document
+                .getElementById(
+                    "buscador"
+                )
+                .value
+                .toLowerCase()
+                .trim();
+
+
+        tabla.innerHTML = "";
+
+
+        const encontrados =
+            productos.filter(
+                producto =>
+
+                    producto.codigo
+                        .toLowerCase()
+                        .includes(texto)
+
+                    ||
+
+                    producto.nombre
+                        .toLowerCase()
+                        .includes(texto)
+            );
+
+
+        encontrados.forEach(
+            producto => {
+
+                const fila =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                const clase =
+                    producto.cantidad <= 5
+                        ? "bajo"
+                        : "normal";
+
+
+                fila.innerHTML = `
+
+                    <td>
+                        ${producto.codigo}
+                    </td>
+
+                    <td>
+                        ${producto.nombre}
+                    </td>
+
+                    <td>
+                        $${formatear(
+                            producto.precioCompra
+                        )}
+                    </td>
+
+                    <td>
+                        $${formatear(
+                            producto.precioVenta
+                        )}
+                    </td>
+
+                    <td class="${clase}">
+                        ${producto.cantidad}
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="editar"
+                            onclick="editarPrecio('${producto.codigo}')"
+                        >
+                            ✏️ Precio
+                        </button>
+
+                        <button
+                            class="eliminar"
+                            onclick="eliminarProducto('${producto.codigo}')"
+                        >
+                            🗑️
+                        </button>
+
+                    </td>
+
+                `;
+
+
+                tabla.appendChild(
+                    fila
+                );
+
+            }
+        );
+
+    }
+
+
+    // ==========================================
+    // EDITAR PRECIO
+    // ==========================================
+
+    function editarPrecio(codigo) {
+
+        const producto =
+            productos.find(
+                p => p.codigo === codigo
+            );
+
+
+        if (!producto) return;
+
+
+        const nuevo =
+            prompt(
+                "Precio actual: $" +
+                producto.precioVenta +
+                "\n\nNuevo precio:"
+            );
+
+
+        if (nuevo === null) return;
+
+
+        const precio =
+            Number(nuevo);
+
+
+        if (
+            isNaN(precio) ||
+            precio < 0
+        ) {
+
+            alert(
+                "Precio inválido."
+            );
+
+            return;
+        }
+
+
+        producto.precioVenta =
+            precio;
+
+
+        guardarDatos();
+
+        mostrarProductos();
+
+    }
+
+
+    // ==========================================
+    // ELIMINAR
+    // ==========================================
+
+    function eliminarProducto(codigo) {
+
+        const producto =
+            productos.find(
+                p => p.codigo === codigo
+            );
+
+
+        if (!producto) return;
+
+
+        if (
+            !confirm(
+                "¿Eliminar " +
+                producto.nombre +
+                "?"
+            )
+        ) {
+            return;
+        }
+
+
+        productos =
+            productos.filter(
+                p => p.codigo !== codigo
+            );
+
+
+        guardarDatos();
+
+        mostrarProductos();
+
+    }
+
+
+    // ==========================================
+    // MENSAJES
+    // ==========================================
+
+    function mostrarMensaje(
+        texto,
+        error
+    ) {
+
+        const mensaje =
+            document.getElementById(
+                "mensajeEntrada"
+            );
+
+
+        mensaje.textContent =
+            texto;
+
+
+        mensaje.style.color =
+            error
+                ? "#dc2626"
+                : "#16a34a";
+
+    }
+
+
+    // ==========================================
+    // FORMATO
+    // ==========================================
+
+    function formatear(numero) {
+
+        return Number(numero)
+            .toLocaleString(
+                "es-CO"
+            );
+
+    }
+
+
+    // ==========================================
+    // VOLVER
+    // ==========================================
+
+    function volverInicio() {
+
+        window.location.href =
+            "inicio.html";
+
+    }
+
+
+    // ==========================================
+    // DETECTAR CÓDIGO
+    // ==========================================
+
+    document
+        .getElementById(
+            "codigoEntrada"
+        )
+        .addEventListener(
+            "input",
+            function() {
+
+                const codigo =
+                    this.value.trim();
+
+
+                const producto =
+                    productos.find(
+                        p => p.codigo === codigo
+                    );
+
+
+                const caja =
+                    document.getElementById(
+                        "informacionProducto"
+                    );
+
+
+                if (producto) {
+
+                    mostrarInformacion(
+                        producto
+                    );
+
+                } else {
+
+                    caja.style.display =
+                        "none";
+
+                }
+
+            }
+        );
+
+
+    // ==========================================
+    // ENTER
+    // ==========================================
+
+    document
+        .getElementById(
+            "codigoEntrada"
+        )
+        .addEventListener(
+            "keydown",
+            function(event) {
+
+                if (
+                    event.key === "Enter"
+                ) {
+
+                    event.preventDefault();
+
+                    agregarMercancia();
+
+                }
+
+            }
+        );
+
+
+    // ==========================================
+    // INICIAR
+    // ==========================================
+
+    mostrarProductos();
+
+</script>
+
+</body>
+</html>

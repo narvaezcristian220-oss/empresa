@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio de sesión - Sistema Bodega</title>
+
+```
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f2f4f7;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .login {
+        width: 380px;
+        background: white;
+        padding: 35px;
+        border-radius: 15px;
+        box-shadow: 0 8px 30px rgba(0,0,0,.15);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .subtitulo {
+        text-align: center;
+        color: #666;
+        margin-bottom: 25px;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 7px;
+    }
+
+    input {
+        width: 100%;
+        padding: 13px;
+        margin-bottom: 18px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+
+    button {
+        width: 100%;
+        padding: 13px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+    }
+
+    #mensaje {
+        margin-top: 15px;
+        text-align: center;
+        font-weight: bold;
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<div class="login">
+
+```
+<h1>📦 Sistema Bodega</h1>
+
+<p class="subtitulo">
+    Inicia sesión para continuar
+</p>
+
+<form id="formLogin">
+
+    <label>Usuario</label>
+
+    <input
+        type="text"
+        id="usuario"
+        placeholder="Escribe tu usuario"
+        required
+    >
+
+    <label>Contraseña</label>
+
+    <input
+        type="password"
+        id="password"
+        placeholder="Escribe tu contraseña"
+        required
+    >
+
+    <button type="submit">
+        🔐 Iniciar sesión
+    </button>
+
+</form>
+
+<div id="mensaje"></div>
+```
+
+</div>
+
+<script>
+
+    // ==========================================
+    // USUARIO ADMINISTRADOR INICIAL
+    // ==========================================
+
+    let usuarios =
+        JSON.parse(
+            localStorage.getItem("usuarios_bodega")
+        ) || [];
+
+
+    // Si no hay usuarios, crear administrador
+
+    if (usuarios.length === 0) {
+
+        usuarios.push({
+
+            nombre: "Administrador",
+
+            usuario: "admin",
+
+            password: "1234",
+
+            rol: "admin"
+
+        });
+
+
+        localStorage.setItem(
+            "usuarios_bodega",
+            JSON.stringify(usuarios)
+        );
+
+    }
+
+
+    // ==========================================
+    // INICIAR SESIÓN
+    // ==========================================
+
+    document
+        .getElementById("formLogin")
+        .addEventListener(
+            "submit",
+            function(event) {
+
+                event.preventDefault();
+
+
+                const usuario =
+                    document
+                        .getElementById("usuario")
+                        .value
+                        .trim();
+
+
+                const password =
+                    document
+                        .getElementById("password")
+                        .value;
+
+
+                const encontrado =
+                    usuarios.find(
+                        u =>
+                            u.usuario === usuario &&
+                            u.password === password
+                    );
+
+
+                // ==================================
+                // USUARIO CORRECTO
+                // ==================================
+
+                if (encontrado) {
+
+                    // Guardar usuario conectado
+
+                    localStorage.setItem(
+                        "usuario_actual",
+                        JSON.stringify(encontrado)
+                    );
+
+
+                    mostrarMensaje(
+                        "Acceso correcto. Entrando...",
+                        "green"
+                    );
+
+
+                    setTimeout(
+                        function() {
+
+                            window.location.href =
+                                "inicio.html";
+
+                        },
+                        500
+                    );
+
+
+                } else {
+
+                    mostrarMensaje(
+                        "Usuario o contraseña incorrectos.",
+                        "red"
+                    );
+
+                }
+
+            }
+        );
+
+
+    // ==========================================
+    // MENSAJE
+    // ==========================================
+
+    function mostrarMensaje(
+        texto,
+        color
+    ) {
+
+        const mensaje =
+            document.getElementById("mensaje");
+
+
+        mensaje.textContent = texto;
+
+        mensaje.style.color = color;
+
+    }
+
+</script>
+
+</body>
+</html>
